@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>PaperTrade — тестирование стратегии</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./" aria-label="PaperTrade, главная">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Paper<span>Trade</span>
+      </a>
+      <span class="mode"><span aria-hidden="true"></span>Режим симуляции</span>
+    </div>
+  </header>
+
+  <main class="shell workspace">
+    <div class="intro">
+      <div>
+        <h1>Тестирование стратегии</h1>
+        <p>Проверьте автоматические сигналы на демоданных или своих котировках.</p>
+      </div>
+      <div class="date-range">
+        <span class="calendar-icon" aria-hidden="true"></span>
+        <div><span>Период данных</span><strong id="date-range">—</strong></div>
+      </div>
+    </div>
+
+    <div class="dashboard">
+      <aside class="card settings" aria-labelledby="settings-title">
+        <div class="panel-top">
+          <span class="settings-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h2 id="settings-title">Параметры</h2>
+        </div>
+        <form id="backtest-form" novalidate>
+          <div class="field">
+            <label for="market">Источник котировок</label>
+            <div class="select-wrap"><select id="market"></select></div>
+          </div>
+          <div class="import-row">
+            <input id="csv-input" type="file" accept=".csv,text/csv" hidden>
+            <button type="button" class="import-button" id="import-button" title="Столбцы date, open и close. Цены в USDT."><span class="upload-icon" aria-hidden="true"></span>Загрузить CSV</button>
+          </div>
+          <div class="field">
+            <label for="balance">Начальный баланс</label>
+            <div class="input-wrap">
+              <input id="balance" type="number" value="10000" min="0" step="any" inputmode="decimal" required>
+              <span aria-hidden="true">USDT</span>
+            </div>
+          </div>
+          <div class="field-pair">
+            <div class="field">
+              <label for="fast">Быстрая SMA</label>
+              <div class="input-wrap"><input id="fast" type="number" value="7" min="1" step="1" required><span aria-hidden="true">св.</span></div>
+            </div>
+            <div class="field">
+              <label for="slow">Медленная SMA</label>
+              <div class="input-wrap"><input id="slow" type="number" value="21" min="2" step="1" required><span aria-hidden="true">св.</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fee">Комиссия за сделку</label>
+            <div class="input-wrap"><input id="fee" type="number" value="0.1" min="0" max="5" step="any" inputmode="decimal" required><span aria-hidden="true">%</span></div>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button type="submit" class="primary-button"><span class="play-icon" aria-hidden="true"></span>Запустить тест</button>
+        </form>
+        <div class="strategy-note">
+          <span class="info-icon" aria-hidden="true">i</span>
+          <div><strong>Пересечение SMA</strong><p>Когда быстрая средняя пересекает медленную снизу вверх, бот покупает. При пересечении сверху вниз он продаёт. Исполнение по открытию следующей свечи.</p></div>
+        </div>
+      </aside>
+
+      <section class="results" aria-label="Результаты теста">
+        <p id="run-status" class="visually-hidden" role="status"></p>
+        <dl class="metrics">
+          <div class="card metric">
+            <dt>Итоговый баланс</dt>
+            <dd><strong id="final-balance">—</strong><span class="metric-unit">USDT</span></dd>
+            <dd class="metric-caption" id="initial-balance">—</dd>
+          </div>
+          <div class="card metric">
+            <dt>Доходность</dt>
+            <dd><strong id="return-percent">—</strong></dd>
+            <dd class="metric-caption" id="profit">—</dd>
+          </div>
+          <div class="card metric">
+            <dt>Макс. просадка</dt>
+            <dd><strong id="drawdown">—</strong></dd>
+            <dd class="metric-caption">От пика баланса</dd>
+          </div>
+          <div class="card metric">
+            <dt>Закрытые сделки</dt>
+            <dd><strong id="closed-trades">—</strong></dd>
+            <dd class="metric-caption" id="win-rate">—</dd>
+          </div>
+        </dl>
+
+        <section class="card chart-panel" aria-labelledby="market-title">
+          <div class="chart-head">
+            <div>
+              <h2 id="market-title">Котировки</h2>
+              <p id="market-description">—</p>
+            </div>
+            <div class="switcher" role="group" aria-label="График">
+              <button type="button" data-chart="price" aria-pressed="true">Цена</button>
+              <button type="button" data-chart="equity" aria-pressed="false">Баланс</button>
+            </div>
+          </div>
+          <div class="legend" id="price-legend" aria-label="Обозначения">
+            <span><i class="legend-line close-line"></i>Закрытие</span>
+            <span><i class="legend-line fast-line"></i><span id="fast-legend">SMA</span></span>
+            <span><i class="legend-line slow-line"></i><span id="slow-legend">SMA</span></span>
+            <span><i class="legend-triangle buy-triangle"></i>Покупка</span>
+            <span><i class="legend-triangle sell-triangle"></i>Продажа</span>
+          </div>
+          <div class="legend" id="equity-legend" aria-label="Обозначения" hidden>
+            <span><i class="legend-line close-line"></i>Баланс в USDT</span>
+          </div>
+          <div class="plot">
+            <canvas id="chart" role="img" tabindex="0" aria-label="График результатов теста" aria-describedby="chart-help">История операций приведена под графиком.</canvas>
+            <p id="chart-help" class="visually-hidden">Используйте стрелки влево и вправо, чтобы прочитать значения по датам.</p>
+            <p id="chart-reading" class="visually-hidden" role="status"></p>
+            <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden>
+              <span id="tooltip-date"></span>
+              <strong id="tooltip-value"></strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card trade-panel" aria-labelledby="trades-title">
+          <div class="trade-head">
+            <div>
+              <h2 id="trades-title">Журнал сделок</h2>
+              <p id="position">—</p>
+            </div>
+            <span class="trade-count" id="trade-count">0 операций</span>
+          </div>
+          <div class="trade-table-wrap">
+            <table aria-labelledby="trades-title">
+              <thead>
+                <tr><th scope="col">Дата</th><th scope="col">Сторона</th><th scope="col">Цена, USDT</th><th scope="col">Объём</th><th scope="col">Комиссия, USDT</th><th scope="col">Результат, USDT</th></tr>
+              </thead>
+              <tbody id="trades"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
