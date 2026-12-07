@@ -1,13 +1,36 @@
 {
   "name": "paper-trader",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Симулятор автоторговли на исторических данных",
   "private": true,
   "type": "module",
+  "main": "desktop/main.cjs",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "desktop": "electron .",
+    "build:windows": "electron-builder --win portable --x64 --publish never"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.papertrade.simulator",
+    "productName": "PaperTrade",
+    "files": [
+      "desktop/main.cjs",
+      "desktop/papertrade.ico",
+      "public/**/*"
+    ],
+    "win": {
+      "icon": "desktop/papertrade.ico"
+    },
+    "portable": {
+      "artifactName": "PaperTrade-Windows-x64.exe"
+    }
   }
 }
